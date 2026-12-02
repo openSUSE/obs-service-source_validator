@@ -101,7 +101,7 @@ done
 
 # Provide the validator's external tools, but deliberately omit Git.
 mkdir "$TEST_ROOT/bin"
-for tool in bash dirname perl mktemp uname sed grep sort rm find cat touch cpio patch unzip xmllint diff cmp; do
+for tool in bash dirname perl mktemp uname uname.bin sed grep sort rm find cat touch cpio patch unzip xmllint diff cmp; do
     if TOOL_PATH=$(command -v "$tool"); then
         ln -s "$TOOL_PATH" "$TEST_ROOT/bin/$tool"
     fi
