@@ -8,6 +8,10 @@ TEST_ROOT=$(mktemp -d)
 trap 'rm -rf "$TEST_ROOT"' EXIT
 
 # Keep user and system ignore settings out of these tests.
+# Git reads $XDG_CONFIG_HOME/git/ignore even when GIT_CONFIG_GLOBAL is unset.
+export HOME="$TEST_ROOT/home"
+export XDG_CONFIG_HOME="$HOME/.config"
+mkdir -p "$XDG_CONFIG_HOME"
 export GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_GLOBAL=/dev/null
 
