@@ -169,7 +169,8 @@ safe_git() {
     shift
 
     env GIT_CONFIG_NOSYSTEM=1 GIT_ADVICE=0 \
-        git -c core.hooksPath=/dev/null -c safe.bareRepository=explicit \
+        git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+        -c safe.bareRepository=explicit \
         --git-dir="$target_dir/.git" --work-tree="$target_dir" \
         "$@"
 }
