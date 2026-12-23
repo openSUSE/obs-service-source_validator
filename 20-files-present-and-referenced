@@ -425,8 +425,16 @@ find "$DIR_TO_CHECK" -mindepth 1 -maxdepth 1 | while read -s -r i; do
             test -f "$DIR_TO_CHECK/_service" && grep -E -q 'name=.product_converter' "$DIR_TO_CHECK/_service" && continue
             # be a bit more relaxed for legacy OBS sources, osc won't upload directories anyway
             [ -d "$DIR_TO_CHECK/$BASE" ] && [ -d  "$DIR_TO_CHECK/.osc" ] && [ ! -e "$DIR_TO_CHECK/.git" ] && continue
-            # and source services on server side
-            [ -d "$DIR_TO_CHECK/$BASE" ] && [ -d "$DIR_TO_CHECK/.old" ] && continue
+            # Both the server and osc create .old during source service runs.
+            # Only the server should skip all directories. osc sets OSC_VERSION
+            # for local service runs, where just the service's temporary
+            # directories should be ignored.
+            if [ -d "$DIR_TO_CHECK/$BASE" ] && [ -d "$DIR_TO_CHECK/.old" ]; then
+                if [ -z "$OSC_VERSION" ] || [ "$BASE" = ".old" ] || \
+                    [ "$DIR_TO_CHECK/$BASE" -ef "$SOURCE_VALIDATOR_OUTDIR" ]; then
+                    continue
+                fi
+            fi
 
             # Git also reads info/exclude and configured global ignore rules.
             if "$GIT_CHECKOUT"; then
