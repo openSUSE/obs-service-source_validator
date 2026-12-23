@@ -72,6 +72,31 @@ EOF
     assert_ignored ignored-dir
     assert_mentioned extra.txt
 
+    # osc creates .old and a temporary output directory while running services.
+    mkdir "$TEST_DATA_DIR/.old" "$TEST_DATA_DIR/temporary.source_validator.service"
+    mkdir "$TEST_DATA_DIR/extra-dir" "$TEST_DATA_DIR/other.source_validator.service"
+    touch "$TEST_DATA_DIR/extra-dir/file" "$TEST_DATA_DIR/other.source_validator.service/file"
+    git -C "$TEST_DATA_DIR" add extra-dir/file
+
+    echo "Testing local service directory checks with $layout checkout"
+    OUTPUT=$(OSC_VERSION=1.0 SOURCE_VALIDATOR_OUTDIR="$TEST_DATA_DIR/temporary.source_validator.service" \
+        "$VALIDATOR" --batchmode "$TEST_DATA_DIR" 2>&1)
+    assert_mentioned '"extra-dir"'
+    assert_mentioned '"other.source_validator.service"'
+    assert_ignored '".old"'
+    assert_ignored '"temporary.source_validator.service"'
+    assert_ignored '"ignored-dir"'
+
+    # Preserve the relaxed server-side service behavior.
+    echo "Testing server-side directory checks with $layout checkout"
+    OUTPUT=$(env -u OSC_VERSION "$VALIDATOR" --batchmode "$TEST_DATA_DIR" 2>&1)
+    assert_ignored '"extra-dir"'
+    assert_ignored '"other.source_validator.service"'
+
+    rm -rf "$TEST_DATA_DIR/.old" "$TEST_DATA_DIR/temporary.source_validator.service"
+    rm -rf "$TEST_DATA_DIR/other.source_validator.service"
+    git -C "$TEST_DATA_DIR" rm -qfr extra-dir
+
     # No root .gitignore is needed for repository-local excludes.
     rm "$TEST_DATA_DIR/.gitignore"
     EXCLUDE=$(git -C "$TEST_DATA_DIR" rev-parse --path-format=absolute --git-path info/exclude)
