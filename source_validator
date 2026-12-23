@@ -6,8 +6,8 @@
 while test $# -gt 0; do
   case $1 in
     *-outdir)
-      # just dummy ...
-      MYOUTDIR="$2"
+      # The directory is temporary and should not be checked as a package source.
+      export SOURCE_VALIDATOR_OUTDIR="$2"
       shift
     ;;
     *)
@@ -36,4 +36,3 @@ for i in /usr/lib/obs/service/source_validators/*; do
 done
 
 exit $RETURN
-
